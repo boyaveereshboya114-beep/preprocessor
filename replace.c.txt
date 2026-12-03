@@ -1,0 +1,64 @@
+#include <stdio.h>
+#include <string.h>
+#include "header.h"
+
+void replace(char *p, FILE *fd)
+{
+    char word[50];
+    char q;
+    int i, j, found;
+
+    while(*p)
+    {
+        if(*p == '"' || *p == '\'')
+        {
+            q = *p;
+            fputc(*p++, fd);
+
+            while(*p && *p != q)
+            {
+                if(*p == '\\' && *(p+1))
+                    fputc(*p++, fd);
+
+                fputc(*p++, fd);
+            }
+
+            if(*p == q)
+                fputc(*p++, fd);
+        }
+        else if((*p >= 'A' && *p <= 'Z') ||
+                (*p >= 'a' && *p <= 'z') || *p == '_')
+        {
+            i = 0;
+
+            while((*p >= 'A' && *p <= 'Z') ||
+                  (*p >= 'a' && *p <= 'z') ||
+                  (*p >= '0' && *p <= '9') || *p == '_')
+            {
+                if(i < 49)
+                    word[i++] = *p;
+                p++;
+            }
+
+            word[i] = '\0';
+            found = 0;
+
+            for(j = 0; j < count; j++)
+            {
+                if(strcmp(word, macro_name[j]) == 0)
+                {
+                    fputs(macro_value[j], fd);
+                    found = 1;
+                    break;
+                }
+            }
+
+            if(found == 0)
+                fputs(word, fd);
+        }
+        else
+        {
+            fputc(*p++, fd);
+        }
+    }
+}
